@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heure du Tahajjud</title>
+<style>
+  :root{--vert:#2ee59d;--vert-fonce:#0f7a53;--or:#f3d98b;--texte:#e9f5ef;--gris:#94aca1}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:#000;color:var(--texte);font-family:"Segoe UI",system-ui,sans-serif;
+       display:flex;flex-direction:column;align-items:center;padding:24px 16px 0;overflow-x:hidden}
+  #ciel{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .etoile{position:absolute;background:#fff;border-radius:50%;animation:scintille 3s ease-in-out infinite}
+  @keyframes scintille{0%,100%{opacity:.2}50%{opacity:1}}
+  main,header,footer{position:relative;z-index:1;width:100%;max-width:440px;text-align:center}
+  .lune{width:110px;filter:drop-shadow(0 0 18px rgba(243,217,139,.55))}
+  .lanterne{position:fixed;top:0;width:46px;z-index:0;transform-origin:top center;animation:balance 5s ease-in-out infinite}
+  .lanterne.g{left:4%}
+  .lanterne.d{right:4%;animation-delay:-2.5s}
+  @keyframes balance{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+  .arabe{font-size:2rem;color:var(--vert);margin-top:8px}
+  h1{font-size:1.7rem;letter-spacing:1px;margin:4px 0}
+  .sous{color:var(--gris);font-size:.95rem}
+  .separateur{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--vert)}
+  .separateur::before,.separateur::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--vert-fonce),transparent)}
+  .separateur svg{width:26px}
+  .carte{background:rgba(8,24,18,.85);border:1px solid var(--vert-fonce);border-radius:22px;padding:22px;
+         box-shadow:0 0 30px rgba(46,229,157,.12)}
+  label{display:block;text-align:left;color:var(--vert);font-weight:600;margin-bottom:6px}
+  input{width:100%;background:#000;color:var(--texte);border:1px solid var(--vert-fonce);border-radius:12px;
+        padding:12px;font-size:1.3rem;margin-bottom:16px;color-scheme:dark;text-align:center}
+  input:focus{outline:2px solid var(--vert)}
+  button{width:100%;background:linear-gradient(135deg,var(--vert),var(--vert-fonce));color:#00140c;border:0;
+         border-radius:12px;padding:14px;font-size:1.1rem;font-weight:700;cursor:pointer}
+  button:hover{filter:brightness(1.1)}
+  #erreur{color:#ff9d9d;margin-top:12px}
+  #resultat{display:none;margin-top:20px;border-top:1px dashed var(--vert-fonce);padding-top:18px}
+  .heure{font-size:3.4rem;font-weight:800;color:var(--vert);text-shadow:0 0 20px rgba(46,229,157,.5)}
+  .bloc{background:#000;border:1px solid var(--vert-fonce);border-radius:14px;padding:12px;margin-bottom:10px}
+  .bloc.principal{border:2px solid var(--vert)}
+  .moyen{font-size:2rem;font-weight:700;color:var(--or)}
+  .details{list-style:none;margin-top:12px;color:var(--gris);font-size:.95rem;line-height:1.9}
+  .details b{color:var(--or)}
+  .note{margin:18px 4px;color:var(--gris);font-size:.85rem;line-height:1.6}
+  footer{max-width:700px;margin-top:auto}
+  footer svg{display:block;width:100%}
+  @media (max-width:600px){.lanterne{width:30px}}
+  @media (prefers-reduced-motion:reduce){.etoile,.lanterne{animation:none}}
+</style>
+</head>
+<body>
+<div id="ciel" aria-hidden="true"></div>
+
+<!-- Lanternes -->
+<svg class="lanterne g" viewBox="0 0 60 160" aria-hidden="true">
+  <g id="lant" fill="none" stroke="#2ee59d" stroke-width="2">
+    <path d="M30 0V70"/><circle cx="30" cy="76" r="6"/>
+    <path d="M14 98Q30 76 46 98Z" fill="#0f7a53"/>
+    <path d="M16 98L10 120L20 142H40L50 120L44 98Z" fill="rgba(243,217,139,.25)"/>
+    <path d="M30 98V142M20 98L24 120L20 142M40 98L36 120L40 142"/>
+    <path d="M18 142H42L36 152H24Z" fill="#0f7a53"/>
+  </g>
+</svg>
+<svg class="lanterne d" viewBox="0 0 60 160" aria-hidden="true"><use href="#lant"/></svg>
+
+<header>
+  <!-- Croissant et étoile -->
+  <svg class="lune" viewBox="0 0 120 120" aria-hidden="true">
+    <mask id="croissant">
+      <rect width="120" height="120" fill="#fff"/><circle cx="76" cy="50" r="38" fill="#000"/>
+    </mask>
+    <circle cx="56" cy="60" r="46" fill="#f3d98b" mask="url(#croissant)"/>
+    <path fill="#2ee59d" d="M84 34l5.300 16.300h17.100l-13.800 10 5.300 16.300L84 66.500l-13.900 10.100 5.300-16.300-13.800-10h17.100z"/>
+  </svg>
+  <p class="arabe" lang="ar" dir="rtl">قِيَامُ اللَّيْل</p>
+  <h1>Heure du Tahajjud</h1>
+  <p class="sous">Trouve le début du dernier tiers de la nuit</p>
+</header>
+
+<main>
+  <div class="separateur" aria-hidden="true">
+    <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="9" y="9" width="22" height="22"/><rect x="9" y="9" width="22" height="22" transform="rotate(45 20 20)"/>
+      <circle cx="20" cy="20" r="4"/>
+    </svg>
+  </div>
+
+  <div class="carte">
+    <label for="maghrib">🌇 Heure du Maghrib</label>
+    <input type="time" id="maghrib">
+    <label for="fajr">🌅 Heure du Fajr</label>
+    <input type="time" id="fajr">
+    <button type="button" id="calculer">✨ Calculer</button>
+    <p id="erreur" role="alert"></p>
+
+    <div id="resultat" aria-live="polite">
+      <div class="bloc"><p>Fin du premier tiers</p><p class="moyen" id="premier"></p></div>
+      <div class="bloc"><p>Milieu de la nuit</p><p class="moyen" id="milieu"></p></div>
+      <div class="bloc principal"><p>Début du dernier tiers</p><p class="heure" id="tiers"></p>
+        <p>jusqu'au Fajr (<span id="fin"></span>)</p></div>
+      <ul class="details"><li>Durée de la nuit : <b id="duree"></b></li></ul>
+    </div>
+  </div>
+
+  <p class="note">Le Tahajjud se prie après la prière de 'Isha et après avoir dormi, jusqu'au Fajr.
+  Le dernier tiers de la nuit est le moment le plus méritoire. 🤲</p>
+</main>
+
+<footer aria-hidden="true">
+  <!-- Silhouette de mosquée -->
+  <svg viewBox="0 0 700 170">
+    <g fill="#072b1e" stroke="#0f7a53" stroke-width="2">
+      <path d="M0 170V140H70V55L82 30L94 55V140H170V115Q170 75 215 65Q260 75 260 115V125H275V100Q280 45 350 30Q420 45 425 100V125H440V115Q440 75 485 65Q530 75 530 115V140H606V55L618 30L630 55V140H700V170Z"/>
+    </g>
+    <g fill="#f3d98b">
+      <path d="M325 170v-35q25-35 50 0v35z"/>
+      <path d="M205 140v-14q10-16 20 0v14zM475 140v-14q10-16 20 0v14z"/>
+      <rect x="78" y="70" width="8" height="14" rx="4"/><rect x="614" y="70" width="8" height="14" rx="4"/>
+    </g>
+    <path d="M350 30V10" stroke="#2ee59d" stroke-width="3"/>
+    <path d="M356 2a9 9 0 1 0 0 14a7 7 0 1 1 0-14z" fill="#2ee59d"/>
+  </svg>
+</footer>
+
+<script>
+  // Ciel étoilé
+  const ciel = document.getElementById('ciel');
+  for (let i = 0; i < 110; i++) {
+    const e = document.createElement('span');
+    const t = Math.random() * 2.2 + 0.6;
+    e.className = 'etoile';
+    e.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;width:${t}px;height:${t}px;animation-delay:${Math.random()*3}s`;
+    ciel.appendChild(e);
+  }
+
+  const maghrib = document.getElementById('maghrib');
+  const fajr = document.getElementById('fajr');
+  const $ = id => document.getElementById(id);
+
+  const enMinutes = h => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
+  const enHeure = m => {
+    m = ((m % 1440) + 1440) % 1440;
+    return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  };
+  const enDuree = m => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`;
+
+  $('calculer').addEventListener('click', () => {
+    $('erreur').textContent = '';
+    $('resultat').style.display = 'none';
+
+    if (!maghrib.value || !fajr.value) {
+      $('erreur').textContent = "Saisis l'heure du Maghrib et celle du Fajr.";
+      return;
+    }
+
+    const debut = enMinutes(maghrib.value);
+    const fin = enMinutes(fajr.value);
+    const nuit = (fin - debut + 1440) % 1440;   // gère le passage de minuit
+
+    // Contrôle de saisie (ex. 05:00 au lieu de 17:00)
+    if (nuit === 0 || nuit > 18 * 60) {
+      $('erreur').textContent = 'Vérifie les horaires (format 24 h : Maghrib le soir, Fajr le matin).';
+      return;
+    }
+
+    const tiers = nuit / 3;
+    // Arrondi à la minute suivante, pour être sûr d'être dans le dernier tiers
+    $('tiers').textContent = enHeure(Math.ceil(fin - tiers));
+    $('fin').textContent = enHeure(fin);
+    $('duree').textContent = enDuree(nuit);
+    $('premier').textContent = enHeure(Math.round(debut + tiers));
+    $('milieu').textContent = enHeure(Math.round(debut + nuit / 2));
+    $('resultat').style.display = 'block';
+
+    try { localStorage.setItem('horaires', JSON.stringify([maghrib.value, fajr.value])); } catch (e) {}
+  });
+
+  // Recharge les derniers horaires saisis
+  try {
+    const sauvegarde = JSON.parse(localStorage.getItem('horaires'));
+    if (sauvegarde) [maghrib.value, fajr.value] = sauvegarde;
+  } catch (e) {}
+</script>
+</body>
+</html>
